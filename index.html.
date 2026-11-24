@@ -1,0 +1,501 @@
+<!doctype html>
+
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ORS / SRS</title>
+<style>
+:root{
+  --bg:#ffffff;--surface:#ffffff;--card:#f5f6fb;--ink:#0d1117;--muted:#6b7280;--line:#d3d8e0;
+  --rail:#d3d8df;--blue:#1a5cff;--blue-ink:#ffffff;--good:#dcfadc;--bad:#fddcdd;--danger:#b13a3a;
+  --ors:#111111;--srs:#6b7280;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#11161b;--surface:#171e25;--card:#1c242c;--ink:#e8edf1;--muted:#98a4ae;--line:#2d3944;
+    --rail:#3a4753;--blue:#5b8cff;--blue-ink:#0b1220;--good:#1c3a27;--bad:#3b2428;--danger:#e58b8b;
+    --ors:#f1f4f6;--srs:#98a4ae;
+    color-scheme:dark;
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+#app{max-width:560px;margin:0 auto;padding:20px 16px 72px}
+h1{font-size:26px;line-height:1.2;margin:8px 0 4px;font-weight:700;letter-spacing:-.01em}
+h2{font-size:19px;margin:30px 0 10px;font-weight:650}
+p{margin:0 0 12px}
+.muted{color:var(--muted);font-size:14px}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible,.vas:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.btn{border:1px solid var(--line);background:var(--surface);padding:11px 18px;border-radius:8px;min-height:46px}
+.btn.primary{background:var(--blue);color:var(--blue-ink);border-color:var(--blue);font-weight:600}
+.btn.primary:disabled{opacity:.4;cursor:not-allowed}
+.btn.danger{color:var(--danger)}
+.btn.small{padding:6px 12px;min-height:34px;font-size:14px}
+.link{background:none;border:0;padding:8px 0;color:var(--blue);min-height:44px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.row.between{justify-content:space-between}
+input[type=text],textarea{font:inherit;width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);min-height:46px}
+textarea{min-height:76px;resize:vertical}
+.list{border:1px solid var(--line);border-radius:12px;background:var(--surface);overflow:hidden}
+.list>*+*{border-top:1px solid var(--line)}
+.client{display:flex;justify-content:space-between;align-items:center;width:100%;text-align:left;background:none;border:0;padding:14px 16px;min-height:58px}
+.client:hover{background:var(--card)}
+.client b{font-weight:600}
+.empty{padding:28px 16px;text-align:center;color:var(--muted)}
+.banner{background:var(--bad);border-radius:10px;padding:10px 14px;font-size:14px;margin:12px 0}
+.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:12px}
+.code{font:15px/1.4 ui-monospace,Menlo,Consolas,monospace;word-break:break-all;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px;user-select:all;-webkit-user-select:all}
+
+.actions{display:grid;gap:10px;margin:16px 0 4px}
+.actions .pair{display:flex;gap:10px}
+.actions .pair .btn:first-child{flex:1}
+
+/* график */
+.chartbox{border:1px solid var(–line);background:var(–surface);border-radius:12px;padding:12px 8px 8px}
+.chartbox svg{width:100%;height:auto;display:block}
+.legend{display:flex;gap:16px;justify-content:center;font-size:13px;color:var(–muted);margin-top:4px;flex-wrap:wrap}
+.legend i{display:inline-block;width:10px;height:10px;margin-right:6px;vertical-align:-1px;border:2px solid currentColor}
+
+/* записи */
+.sess{padding:14px 16px}
+.sess .tot{display:flex;gap:10px;align-items:baseline;margin-top:2px}
+.tag{font-size:12px;padding:2px 8px;border-radius:99px;background:var(–bad)}
+.tag.ok{background:var(–good)}
+.tag.type{background:var(–card);border:1px solid var(–line)}
+.sub{font-size:13px;color:var(–muted);font-variant-numeric:tabular-nums}
+
+/* заполнение клиентом */
+.fill{padding-top:4px}
+.fill h1{text-align:center;margin-bottom:12px}
+.fill .intro{color:var(–muted);text-align:center;font-size:16px;margin-bottom:22px}
+.q{background:var(–card);border:1px solid var(–line);border-radius:14px;padding:22px 16px 18px;margin-bottom:14px;text-align:center}
+.q .name{font-weight:700;font-size:20px;line-height:1.25}
+.q .hint{color:var(–muted);font-size:16px;margin-top:2px}
+.vas{position:relative;height:64px;margin:12px 6px 0;touch-action:pan-y;cursor:pointer;user-select:none;-webkit-user-select:none}
+.vas .rail{position:absolute;left:0;right:0;top:25px;height:14px;border-radius:7px;background:var(–rail)}
+.vas .thumb{position:absolute;top:4px;width:20px;height:56px;margin-left:-10px;border-radius:6px;background:var(–blue);box-shadow:0 2px 6px rgba(0,0,0,.25);display:none}
+.vas.set .thumb{display:block}
+.ends{display:grid;grid-template-columns:1fr 1fr;gap:18px;font-size:15px;color:var(–muted);text-align:left;margin-top:2px}
+.ends span:last-child{text-align:right}
+.hint2{font-size:14px;color:var(–muted);margin-top:10px}
+.thanks{text-align:center;padding:56px 4px}
+.thanks h1{font-size:30px}
+</style>
+
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+/* ---------- Опросники (формулировки как в Fit Outcomes) ---------- */
+const ORS_Q=[
+  {k:'ind',name:'Индивидуально',hint:'(Личное благополучие)'},
+  {k:'int',name:'В личных отношениях',hint:'(Семья, близкие отношения)'},
+  {k:'soc',name:'Социально',hint:'(Работа, учёба, друзья)'},
+  {k:'all',name:'В целом',hint:'(Общее ощущение благополучия)'}
+];
+const SRS_Q=[
+  {k:'rel',name:'Отношение',
+   l:'Я не чувствовал(а) себя услышанным(ой), понятым(ой) и уважаемым(ой).',
+   r:'Я чувствовал(а) себя услышанным(ой), понятым(ой) и уважаемым(ой).'},
+  {k:'goa',name:'Цели и темы',
+   l:'Мы не работали с тем, с чем я хотел(а) работать, или не разговаривали о том, о чём я хотел(а) разговаривать.',
+   r:'Мы работали с тем, с чем я хотел(а) работать, и разговаривали о том, о чём я хотел(а) разговаривать.'},
+  {k:'app',name:'Подход или метод',l:'Методы терапевта мне не подходят.',r:'Методы терапевта мне подходят.'},
+  {k:'all',name:'В целом',l:'Что-то было упущено во время сегодняшней встречи.',r:'В целом, сегодняшняя встреча была как раз тем, что мне было нужно.'}
+];
+const QS={ors:ORS_Q,srs:SRS_Q};
+const TITLE={ors:'ORS',srs:'SRS'};
+const INTRO={
+  ors:'Пожалуйста, оцените, как вы себя чувствовали за последнюю неделю, включая сегодняшний день, поставив отметку на линии. Отметки с левой стороны означают низкие значения, а отметки с правой стороны — высокие значения.',
+  srs:'Пожалуйста, оцените сегодняшнюю встречу, поставив отметку на линии ближе к тому описанию, которое наилучшим образом соответствует Вашим ощущениям.'
+};
+const ORS_CUT=25;
+
+/* ---------- Хранилище ---------- */
+let data={clients:[]};
+let canSave=true;
+const store={
+  async get(){
+    if(window.storage){const r=await window.storage.get('ors-srs-data');return r&&r.value}
+    return localStorage.getItem('ors-srs-data');
+  },
+  async set(v){
+    if(window.storage){await window.storage.set('ors-srs-data',v);return}
+    localStorage.setItem('ors-srs-data',v);
+  }
+};
+async function load(){
+  try{const raw=await store.get();if(raw)data=JSON.parse(raw)}catch(e){}
+  migrate();
+}
+async function save(){
+  try{await store.set(JSON.stringify(data))}catch(e){canSave=false;console.error(e)}
+}
+/* старый формат (обе шкалы в одной сессии) → отдельные записи */
+function migrate(){
+  data.clients.forEach(c=>{
+    c.scores=c.scores||[];
+    if(c.sessions){
+      c.sessions.forEach(s=>{
+        c.scores.push({id:uid(),type:'ors',date:s.date,v:s.ors});
+        c.scores.push({id:uid(),type:'srs',date:s.date,v:s.srs});
+      });
+      delete c.sessions;
+    }
+  });
+}
+
+/* ---------- Утилиты ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+const today=()=>{const d=new Date();d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10)};
+const fmtDate=s=>{const [y,m,d]=s.split('-');return `${d}.${m}.${y}`};
+const shortDate=s=>{const [y,m,d]=s.split('-');return `${d}.${m}.${y.slice(2)}`};
+const sum=o=>Object.values(o).reduce((a,b)=>a+b,0);
+const f1=v=>v.toFixed(1), f2=v=>v.toFixed(2);
+const KEYS={ors:ORS_Q.map(q=>q.k),srs:SRS_Q.map(q=>q.k)};
+
+async function copyText(text,btn){
+  try{await navigator.clipboard.writeText(text)}
+  catch(e){
+    const t=document.createElement('textarea');t.value=text;document.body.appendChild(t);t.select();
+    try{document.execCommand('copy')}catch(_){}
+    t.remove();
+  }
+  if(btn){const old=btn.textContent;btn.textContent='Скопировано';setTimeout(()=>{if(btn.isConnected)btn.textContent=old},1800)}
+}
+
+/* ---------- Код ответа клиента ---------- */
+function encode(type,cid,date,v){
+  const vals=KEYS[type].map(k=>Math.round(v[k]*100).toString(36).padStart(2,'0')).join('');
+  return `${type==='ors'?'O':'S'}-${cid}-${date.replace(/-/g,'')}-${vals}`;
+}
+function decode(code){
+  const m=String(code).trim().toLowerCase().match(/^([os])-([a-z0-9]+)-(\d{8})-([a-z0-9]{8})$/);
+  if(!m)return null;
+  const type=m[1]==='o'?'ors':'srs', d=m[3];
+  const v={};
+  for(let i=0;i<4;i++){
+    const n=parseInt(m[4].slice(i*2,i*2+2),36)/100;
+    if(!(n>=0&&n<=10))return null;
+    v[KEYS[type][i]]=n;
+  }
+  return {type,cid:m[2],date:`${d.slice(0,4)}-${d.slice(4,6)}-${d.slice(6,8)}`,v};
+}
+
+/* ---------- Состояние экрана ---------- */
+let view={name:'clients'};
+let draft=null;
+const hashMatch=location.hash.match(/fill=(ors|srs)&c=([a-z0-9]+)/i);
+const clientMode=!!hashMatch;   // клиент открыл ссылку
+if(clientMode) view={name:'fill',type:hashMatch[1].toLowerCase(),cid:hashMatch[2].toLowerCase()};
+
+function newDraft(type){
+  draft={type,date:today(),v:Object.fromEntries(KEYS[type].map(k=>[k,null]))};
+}
+
+/* ---------- Отрисовка ---------- */
+function render(){
+  const app=$('#app');
+  if(view.name==='clients')app.innerHTML=clientsHTML();
+  else if(view.name==='client')app.innerHTML=clientHTML();
+  else if(view.name==='fill'){if(!draft)newDraft(view.type);app.innerHTML=fillHTML();bindSliders()}
+  else if(view.name==='thanks')app.innerHTML=thanksHTML();
+  else if(view.name==='code')app.innerHTML=codeHTML();
+  bindCommon();
+  window.scrollTo(0,0);
+}
+
+function clientsHTML(){
+  const list=data.clients.slice().sort((a,b)=>a.name.localeCompare(b.name,'ru'));
+  return `
+  <h1>Клиенты</h1>
+  <p class="muted">Шкалы ORS и SRS по каждому клиенту. Записывайте клиентов по инициалам.</p>
+  ${canSave?'':'<div class="banner">Здесь данные не сохраняются между запусками. Скачайте копию внизу страницы.</div>'}
+  <div class="row" style="margin:16px 0">
+    <input type="text" id="newName" placeholder="Имя или инициалы клиента" autocomplete="off" aria-label="Имя клиента" style="flex:1;min-width:0">
+    <button class="btn primary" id="addBtn">Добавить</button>
+  </div>
+  <div class="list">
+    ${list.length?list.map(c=>{
+      const last=c.scores.length?c.scores.slice().sort((a,b)=>a.date.localeCompare(b.date)).pop():null;
+      return `<button class="client" data-open="${c.id}">
+        <span><b>${esc(c.name)}</b><br><span class="muted">${c.scores.length?`замеров: ${c.scores.length}, последний ${fmtDate(last.date)}`:'пока без замеров'}</span></span>
+        <span aria-hidden="true">›</span></button>`}).join(''):
+      '<div class="empty">Пока никого нет. Добавьте первого клиента выше.</div>'}
+  </div>
+  <h2>Копия данных</h2>
+  <div class="row">
+    <button class="btn small" id="expJson">Скачать копию</button>
+    <button class="btn small" id="expCsv">Скачать CSV</button>
+    <button class="btn small" id="impBtn">Загрузить копию</button>
+    <input type="file" id="impFile" accept=".json,application/json" hidden>
+  </div>
+  <p class="muted" id="msg" style="margin-top:10px"></p>`;
+}
+
+function clientHTML(){
+  const c=data.clients.find(x=>x.id===view.id);
+  if(!c){view={name:'clients'};return clientsHTML()}
+  const ss=c.scores.slice().sort((a,b)=>a.date.localeCompare(b.date));
+  return `
+  <button class="link" id="back">‹ Все клиенты</button>
+  <h1 style="margin-top:0">${esc(c.name)}</h1>
+
+  <div class="actions">
+    <div class="pair"><button class="btn primary" data-new="ors">Новая ORS</button><button class="btn" data-link="ors">Ссылка</button></div>
+    <div class="pair"><button class="btn primary" data-new="srs">Новая SRS</button><button class="btn" data-link="srs">Ссылка</button></div>
+  </div>
+  <p class="muted">«Новая» — клиент заполняет на этом телефоне. «Ссылка» — отправить клиенту, чтобы заполнил у себя.</p>
+  <div id="linkBox"></div>
+
+  <h2>Ответ клиента по ссылке</h2>
+  <textarea id="codeIn" placeholder="Вставьте сюда код, который прислал клиент" aria-label="Код от клиента"></textarea>
+
+  <div class="row" style="margin-top:8px"><button class="btn" id="acceptCode">Добавить ответ</button><span class="muted" id="codeMsg"></span></div>
+
+  <h2>Динамика</h2>
+  ${ss.length?`<div class="chartbox">${chartSVG(ss)}<div class="legend">
+    <span style="color:var(--ors)"><i style="border-radius:50%"></i>ORS</span>
+    <span style="color:var(--srs)"><i></i>SRS</span>
+    <span>пунктир — порог ORS ${ORS_CUT}</span></div></div>`
+    :'<div class="list"><div class="empty">График появится после первого замера.</div></div>'}
+
+  <h2>Замеры</h2>
+  <div class="list">
+    ${ss.length?ss.slice().reverse().map(sessHTML).join(''):'<div class="empty">Пока нет ни одного замера.</div>'}
+  </div>
+
+  <h2>Клиент</h2>
+  <div class="row">
+    <button class="btn small" id="rename">Переименовать</button>
+    <button class="btn small danger" id="delClient">Удалить клиента</button>
+  </div>
+  <div id="renameBox" style="margin-top:10px"></div>`;
+}
+
+function sessHTML(s){
+const t=sum(s.v), isO=s.type===‘ors’;
+const tag=isO?`<span class="tag ${t>=ORS_CUT?'ok':''}">${t>=ORS_CUT?'выше порога':'ниже порога'}</span>`:’’;
+return `<div class="sess"> <div class="row between"><span><b>${fmtDate(s.date)}</b> <span class="tag type">${TITLE[s.type]}</span></span> <button class="btn small danger" data-del="${s.id}">Удалить</button></div> <div class="tot"><b style="font-size:20px">${f1(t)}</b> ${tag}</div> <div class="sub">${QS[s.type].map(q=>`${esc(q.name.split(’ ‘)[0])} ${f2(s.v[q.k])}`).join(’ · ’)}</div>
+
+  </div>`;
+}
+
+function chartSVG(scores){
+const W=340,H=280,L=32,R=14,T=14,B=64;
+const pw=W-L-R,ph=H-T-B;
+const tm=s=>Date.parse(s+‘T00:00:00’);
+const dates=[…new Set(scores.map(s=>s.date))].sort();
+const t0=tm(dates[0]),t1=tm(dates[dates.length-1]);
+const x=d=>dates.length===1?L+pw/2:L+12+(tm(d)-t0)/(t1-t0)*(pw-24);
+const y=v=>T+ph-(v/40)*ph;
+const ors=scores.filter(s=>s.type===‘ors’),srs=scores.filter(s=>s.type===‘srs’);
+let g=’’;
+g+=`<rect x="${L}" y="${y(40)}" width="${pw}" height="${y(ORS_CUT)-y(40)}" fill="var(--good)"/>`;
+g+=`<rect x="${L}" y="${y(ORS_CUT)}" width="${pw}" height="${y(0)-y(ORS_CUT)}" fill="var(--bad)"/>`;
+[0,5,10,15,20,25,30,35,40].forEach(v=>{
+g+=`<text x="${L-6}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="var(--muted)">${v}</text>`;
+});
+g+=`<line x1="${L}" x2="${L+pw}" y1="${y(ORS_CUT)}" y2="${y(ORS_CUT)}" stroke="var(--ink)" stroke-width="2" stroke-dasharray="7 5"/>`;
+const line=(arr,color,w)=>arr.length>1?`<polyline points="${arr.map(s=>`${x(s.date)},${y(sum(s.v))}`).join(' ')}" fill="none" stroke="${color}" stroke-width="${w}"/>`:’’;
+g+=line(srs,‘var(–srs)’,2)+line(ors,‘var(–ors)’,2.5);
+srs.forEach(s=>{g+=`<rect x="${x(s.date)-5}" y="${y(sum(s.v))-5}" width="10" height="10" fill="var(--surface)" stroke="var(--srs)" stroke-width="2"/>`});
+ors.forEach(s=>{g+=`<circle cx="${x(s.date)}" cy="${y(sum(s.v))}" r="5.5" fill="var(--surface)" stroke="var(--ors)" stroke-width="2.5"/>`});
+dates.forEach(d=>{
+g+=`<text transform="translate(${x(d)},${T+ph+10}) rotate(-90)" text-anchor="end" dy="4" font-size="11" fill="var(--muted)">${shortDate(d)}</text>`;
+});
+return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="График ORS и SRS по датам">${g}</svg>`;
+}
+
+function sliderHTML(q,type){
+return `<div class="q"> <div class="name">${esc(q.name)}</div> ${q.hint?`<div class="hint">${esc(q.hint)}</div>`:''} <div class="vas" data-key="${q.k}" tabindex="0" role="slider" aria-label="${esc(q.name)}" aria-valuemin="0" aria-valuemax="10"> <div class="rail"></div><div class="thumb"></div> </div> ${q.l?`<div class="ends"><span>${esc(q.l)}</span><span>${esc(q.r)}</span></div>`:’’}
+
+  </div>`;
+}
+
+function fillHTML(){
+const type=view.type||draft.type;
+return `<div class="fill">
+<h1>${TITLE[type]}</h1>
+<p class="intro">${INTRO[type]}</p>
+${QS[type].map(q=>sliderHTML(q,type)).join(’’)}
+<button class="btn primary" id="finish" disabled>Сохранить</button>
+<p class="hint2" id="left"></p>
+${clientMode?’’:’<div style="margin-top:18px"><button class="link muted" id="cancelFill">Отменить</button></div>’}
+
+  </div>`;
+}
+
+function thanksHTML(){
+return `<div class="thanks">
+<h1>Спасибо!</h1>
+<p class="muted">Ответы сохранены. Можно вернуть телефон психологу.</p>
+<div style="margin-top:36px"><button class="btn" id="toClient">Продолжить</button></div>
+
+  </div>`;
+}
+
+function codeHTML(){
+const code=view.code;
+return `<div class="thanks">
+<h1>Спасибо!</h1>
+<p>Ответы готовы. Отправьте этот код вашему психологу в сообщении.</p>
+<div class="code" id="codeText">${esc(code)}</div>
+<div class="row" style="justify-content:center;margin-top:16px">
+<button class="btn primary" id="copyCode">Скопировать</button>
+${navigator.share?’<button class="btn" id="shareCode">Отправить…</button>’:’’}
+</div>
+
+  </div>`;
+}
+
+/* ––––– Бегунки ––––– */
+function bindSliders(){
+document.querySelectorAll(’.vas’).forEach(el=>{
+const thumb=el.querySelector(’.thumb’);
+const setVal=v=>{
+v=Math.max(0,Math.min(10,v));v=Math.round(v*100)/100;
+draft.v[el.dataset.key]=v;
+thumb.style.left=(v*10)+’%’;
+el.classList.add(‘set’);
+el.setAttribute(‘aria-valuenow’,v);
+updateFinish();
+};
+const fromEvent=e=>{const r=el.getBoundingClientRect();setVal(((e.clientX-r.left)/r.width)*10)};
+let down=false;
+el.addEventListener(‘pointerdown’,e=>{down=true;el.setPointerCapture(e.pointerId);fromEvent(e)});
+el.addEventListener(‘pointermove’,e=>{if(down)fromEvent(e)});
+el.addEventListener(‘pointerup’,()=>{down=false});
+el.addEventListener(‘pointercancel’,()=>{down=false});
+el.addEventListener(‘keydown’,e=>{
+const cur=draft.v[el.dataset.key];
+if(e.key===‘ArrowRight’||e.key===‘ArrowUp’){e.preventDefault();setVal((cur??5)+0.5)}
+if(e.key===‘ArrowLeft’||e.key===‘ArrowDown’){e.preventDefault();setVal((cur??5)-0.5)}
+});
+});
+}
+function updateFinish(){
+const missing=Object.values(draft.v).filter(v=>v===null).length;
+const b=$(’#finish’);if(!b)return;
+b.disabled=missing>0;
+$(’#left’).textContent=missing>0?`Осталось отметить: ${missing}`:’’;
+}
+
+/* ––––– События ––––– */
+function bindCommon(){
+const on=(sel,fn)=>{const el=$(sel);if(el)el.addEventListener(‘click’,fn)};
+
+on(’#addBtn’,addClient);
+const nn=$(’#newName’);if(nn)nn.addEventListener(‘keydown’,e=>{if(e.key===‘Enter’)addClient()});
+document.querySelectorAll(’[data-open]’).forEach(b=>b.addEventListener(‘click’,()=>{view={name:‘client’,id:b.dataset.open};render()}));
+on(’#back’,()=>{view={name:‘clients’};render()});
+on(’#toClient’,()=>{draft=null;view={name:‘client’,id:view.id};render()});
+
+/* заполнение на этом телефоне */
+document.querySelectorAll(’[data-new]’).forEach(b=>b.addEventListener(‘click’,()=>{
+newDraft(b.dataset.new);view={name:‘fill’,id:view.id,type:b.dataset.new};render();
+}));
+on(’#cancelFill’,()=>{draft=null;view={name:‘client’,id:view.id};render()});
+
+on(’#finish’,async()=>{
+if(clientMode){
+view={name:‘code’,code:encode(view.type,view.cid,draft.date,draft.v)};render();return;
+}
+const c=data.clients.find(x=>x.id===view.id);
+c.scores.push({id:uid(),type:draft.type,date:draft.date,v:{…draft.v}});
+await save();
+draft=null;view={name:‘thanks’,id:view.id};render();
+});
+
+/* код клиента */
+on(’#copyCode’,function(){copyText(view.code,this)});
+on(’#shareCode’,()=>navigator.share({text:view.code}).catch(()=>{}));
+
+/* ссылка клиенту */
+document.querySelectorAll(’[data-link]’).forEach(b=>b.addEventListener(‘click’,()=>{
+const type=b.dataset.link;
+const base=location.href.split(’#’)[0];
+const url=`${base}#fill=${type}&c=${view.id}`;
+$(’#linkBox’).innerHTML=`<div class="box"> <div class="muted" style="margin-bottom:8px">Ссылка на ${TITLE[type]} — скопируйте и отправьте клиенту</div> <div class="code">${esc(url)}</div> <div class="row" style="margin-top:10px"><button class="btn small" id="copyLink">Скопировать</button></div> <p class="muted" style="margin:10px 0 0">Клиент заполнит шкалу и пришлёт вам короткий код. Вставьте его ниже, в «Ответ клиента по ссылке».</p> </div>`;
+$(’#copyLink’).addEventListener(‘click’,function(){copyText(url,this)});
+}));
+
+on(’#acceptCode’,async()=>{
+const msg=$(’#codeMsg’);
+const r=decode($(’#codeIn’).value);
+if(!r){msg.textContent=‘Код не распознан. Проверьте, что вставлен весь код.’;return}
+if(r.cid!==view.id){msg.textContent=‘Этот код относится к другому клиенту.’;return}
+const c=data.clients.find(x=>x.id===view.id);
+const dup=c.scores.some(s=>s.type===r.type&&s.date===r.date&&KEYS[r.type].every(k=>Math.abs(s.v[k]-r.v[k])<0.005));
+if(dup){msg.textContent=‘Этот ответ уже добавлен.’;return}
+c.scores.push({id:uid(),type:r.type,date:r.date,v:r.v});
+await save();render();
+});
+
+document.querySelectorAll(’[data-del]’).forEach(b=>b.addEventListener(‘click’,async()=>{
+if(b.dataset.armed!==‘1’){b.dataset.armed=‘1’;b.textContent=‘Точно?’;setTimeout(()=>{if(b.isConnected){b.dataset.armed=‘0’;b.textContent=‘Удалить’}},3500);return}
+const c=data.clients.find(x=>x.id===view.id);
+c.scores=c.scores.filter(s=>s.id!==b.dataset.del);
+await save();render();
+}));
+
+on(’#delClient’,async function(){
+if(this.dataset.armed!==‘1’){this.dataset.armed=‘1’;this.textContent=‘Точно удалить со всеми замерами?’;setTimeout(()=>{if(this.isConnected){this.dataset.armed=‘0’;this.textContent=‘Удалить клиента’}},3500);return}
+data.clients=data.clients.filter(x=>x.id!==view.id);
+await save();view={name:‘clients’};render();
+});
+on(’#rename’,()=>{
+const c=data.clients.find(x=>x.id===view.id);
+$(’#renameBox’).innerHTML=`<div class="row"><input type="text" id="rnInput" value="${esc(c.name)}" style="flex:1;min-width:0"><button class="btn primary" id="rnSave">Сохранить</button></div>`;
+$(’#rnSave’).addEventListener(‘click’,async()=>{
+const v=$(’#rnInput’).value.trim();if(!v)return;
+c.name=v;await save();render();
+});
+});
+
+on(’#expJson’,()=>download(‘ors-srs-copia.json’,JSON.stringify(data,null,2),‘application/json’));
+on(’#expCsv’,()=>download(‘ors-srs.csv’,toCSV(),‘text/csv;charset=utf-8’));
+on(’#impBtn’,()=>$(’#impFile’).click());
+const f=$(’#impFile’);if(f)f.addEventListener(‘change’,async e=>{
+const file=e.target.files[0];if(!file)return;
+try{
+const j=JSON.parse(await file.text());
+if(!j.clients||!Array.isArray(j.clients))throw 0;
+data=j;migrate();await save();render();
+$(’#msg’).textContent=‘Копия загружена.’;
+}catch(err){$(’#msg’).textContent=‘Не удалось прочитать файл. Нужен файл, скачанный из этой страницы.’}
+});
+}
+
+async function addClient(){
+const el=$(’#newName’);const v=el.value.trim();if(!v)return;
+data.clients.push({id:uid(),name:v,scores:[]});
+await save();render();
+}
+
+function download(name,text,type){
+const a=document.createElement(‘a’);
+a.href=URL.createObjectURL(new Blob([text],{type}));
+a.download=name;document.body.appendChild(a);a.click();a.remove();
+}
+function toCSV(){
+const rows=[[‘client’,‘date’,‘scale’,‘item1’,‘item2’,‘item3’,‘item4’,‘total’]];
+data.clients.forEach(c=>c.scores.slice().sort((a,b)=>a.date.localeCompare(b.date)).forEach(s=>{
+rows.push([c.name,s.date,TITLE[s.type],…KEYS[s.type].map(k=>s.v[k]),sum(s.v).toFixed(2)]);
+}));
+return ‘\ufeff’+rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(’,’)).join(’\n’);
+}
+
+if(clientMode)render();
+else load().then(render);
+</script>
+
+</body>
+</html>
