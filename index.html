@@ -1,5 +1,4 @@
 <!doctype html>
-
 <html lang="ru">
 <head>
 <meta charset="utf-8">
@@ -55,37 +54,36 @@ textarea{min-height:76px;resize:vertical}
 .actions .pair .btn:first-child{flex:1}
 
 /* график */
-.chartbox{border:1px solid var(–line);background:var(–surface);border-radius:12px;padding:12px 8px 8px}
+.chartbox{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:12px 8px 8px}
 .chartbox svg{width:100%;height:auto;display:block}
-.legend{display:flex;gap:16px;justify-content:center;font-size:13px;color:var(–muted);margin-top:4px;flex-wrap:wrap}
+.legend{display:flex;gap:16px;justify-content:center;font-size:13px;color:var(--muted);margin-top:4px;flex-wrap:wrap}
 .legend i{display:inline-block;width:10px;height:10px;margin-right:6px;vertical-align:-1px;border:2px solid currentColor}
 
 /* записи */
 .sess{padding:14px 16px}
 .sess .tot{display:flex;gap:10px;align-items:baseline;margin-top:2px}
-.tag{font-size:12px;padding:2px 8px;border-radius:99px;background:var(–bad)}
-.tag.ok{background:var(–good)}
-.tag.type{background:var(–card);border:1px solid var(–line)}
-.sub{font-size:13px;color:var(–muted);font-variant-numeric:tabular-nums}
+.tag{font-size:12px;padding:2px 8px;border-radius:99px;background:var(--bad)}
+.tag.ok{background:var(--good)}
+.tag.type{background:var(--card);border:1px solid var(--line)}
+.sub{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
 
 /* заполнение клиентом */
 .fill{padding-top:4px}
 .fill h1{text-align:center;margin-bottom:12px}
-.fill .intro{color:var(–muted);text-align:center;font-size:16px;margin-bottom:22px}
-.q{background:var(–card);border:1px solid var(–line);border-radius:14px;padding:22px 16px 18px;margin-bottom:14px;text-align:center}
+.fill .intro{color:var(--muted);text-align:center;font-size:16px;margin-bottom:22px}
+.q{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px 16px 18px;margin-bottom:14px;text-align:center}
 .q .name{font-weight:700;font-size:20px;line-height:1.25}
-.q .hint{color:var(–muted);font-size:16px;margin-top:2px}
+.q .hint{color:var(--muted);font-size:16px;margin-top:2px}
 .vas{position:relative;height:64px;margin:12px 6px 0;touch-action:pan-y;cursor:pointer;user-select:none;-webkit-user-select:none}
-.vas .rail{position:absolute;left:0;right:0;top:25px;height:14px;border-radius:7px;background:var(–rail)}
-.vas .thumb{position:absolute;top:4px;width:20px;height:56px;margin-left:-10px;border-radius:6px;background:var(–blue);box-shadow:0 2px 6px rgba(0,0,0,.25);display:none}
+.vas .rail{position:absolute;left:0;right:0;top:25px;height:14px;border-radius:7px;background:var(--rail)}
+.vas .thumb{position:absolute;top:4px;width:20px;height:56px;margin-left:-10px;border-radius:6px;background:var(--blue);box-shadow:0 2px 6px rgba(0,0,0,.25);display:none}
 .vas.set .thumb{display:block}
-.ends{display:grid;grid-template-columns:1fr 1fr;gap:18px;font-size:15px;color:var(–muted);text-align:left;margin-top:2px}
+.ends{display:grid;grid-template-columns:1fr 1fr;gap:18px;font-size:15px;color:var(--muted);text-align:left;margin-top:2px}
 .ends span:last-child{text-align:right}
-.hint2{font-size:14px;color:var(–muted);margin-top:10px}
+.hint2{font-size:14px;color:var(--muted);margin-top:10px}
 .thanks{text-align:center;padding:56px 4px}
 .thanks h1{font-size:30px}
 </style>
-
 </head>
 <body>
 <div id="app"></div>
@@ -257,7 +255,6 @@ function clientHTML(){
 
   <h2>Ответ клиента по ссылке</h2>
   <textarea id="codeIn" placeholder="Вставьте сюда код, который прислал клиент" aria-label="Код от клиента"></textarea>
-
   <div class="row" style="margin-top:8px"><button class="btn" id="acceptCode">Добавить ответ</button><span class="muted" id="codeMsg"></span></div>
 
   <h2>Динамика</h2>
@@ -281,221 +278,230 @@ function clientHTML(){
 }
 
 function sessHTML(s){
-const t=sum(s.v), isO=s.type===‘ors’;
-const tag=isO?`<span class="tag ${t>=ORS_CUT?'ok':''}">${t>=ORS_CUT?'выше порога':'ниже порога'}</span>`:’’;
-return `<div class="sess"> <div class="row between"><span><b>${fmtDate(s.date)}</b> <span class="tag type">${TITLE[s.type]}</span></span> <button class="btn small danger" data-del="${s.id}">Удалить</button></div> <div class="tot"><b style="font-size:20px">${f1(t)}</b> ${tag}</div> <div class="sub">${QS[s.type].map(q=>`${esc(q.name.split(’ ‘)[0])} ${f2(s.v[q.k])}`).join(’ · ’)}</div>
-
+  const t=sum(s.v), isO=s.type==='ors';
+  const tag=isO?`<span class="tag ${t>=ORS_CUT?'ok':''}">${t>=ORS_CUT?'выше порога':'ниже порога'}</span>`:'';
+  return `<div class="sess">
+    <div class="row between"><span><b>${fmtDate(s.date)}</b> <span class="tag type">${TITLE[s.type]}</span></span>
+      <button class="btn small danger" data-del="${s.id}">Удалить</button></div>
+    <div class="tot"><b style="font-size:20px">${f1(t)}</b> ${tag}</div>
+    <div class="sub">${QS[s.type].map(q=>`${esc(q.name.split(' ')[0])} ${f2(s.v[q.k])}`).join(' · ')}</div>
   </div>`;
 }
 
 function chartSVG(scores){
-const W=340,H=280,L=32,R=14,T=14,B=64;
-const pw=W-L-R,ph=H-T-B;
-const tm=s=>Date.parse(s+‘T00:00:00’);
-const dates=[…new Set(scores.map(s=>s.date))].sort();
-const t0=tm(dates[0]),t1=tm(dates[dates.length-1]);
-const x=d=>dates.length===1?L+pw/2:L+12+(tm(d)-t0)/(t1-t0)*(pw-24);
-const y=v=>T+ph-(v/40)*ph;
-const ors=scores.filter(s=>s.type===‘ors’),srs=scores.filter(s=>s.type===‘srs’);
-let g=’’;
-g+=`<rect x="${L}" y="${y(40)}" width="${pw}" height="${y(ORS_CUT)-y(40)}" fill="var(--good)"/>`;
-g+=`<rect x="${L}" y="${y(ORS_CUT)}" width="${pw}" height="${y(0)-y(ORS_CUT)}" fill="var(--bad)"/>`;
-[0,5,10,15,20,25,30,35,40].forEach(v=>{
-g+=`<text x="${L-6}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="var(--muted)">${v}</text>`;
-});
-g+=`<line x1="${L}" x2="${L+pw}" y1="${y(ORS_CUT)}" y2="${y(ORS_CUT)}" stroke="var(--ink)" stroke-width="2" stroke-dasharray="7 5"/>`;
-const line=(arr,color,w)=>arr.length>1?`<polyline points="${arr.map(s=>`${x(s.date)},${y(sum(s.v))}`).join(' ')}" fill="none" stroke="${color}" stroke-width="${w}"/>`:’’;
-g+=line(srs,‘var(–srs)’,2)+line(ors,‘var(–ors)’,2.5);
-srs.forEach(s=>{g+=`<rect x="${x(s.date)-5}" y="${y(sum(s.v))-5}" width="10" height="10" fill="var(--surface)" stroke="var(--srs)" stroke-width="2"/>`});
-ors.forEach(s=>{g+=`<circle cx="${x(s.date)}" cy="${y(sum(s.v))}" r="5.5" fill="var(--surface)" stroke="var(--ors)" stroke-width="2.5"/>`});
-dates.forEach(d=>{
-g+=`<text transform="translate(${x(d)},${T+ph+10}) rotate(-90)" text-anchor="end" dy="4" font-size="11" fill="var(--muted)">${shortDate(d)}</text>`;
-});
-return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="График ORS и SRS по датам">${g}</svg>`;
+  const W=340,H=280,L=32,R=14,T=14,B=64;
+  const pw=W-L-R,ph=H-T-B;
+  const tm=s=>Date.parse(s+'T00:00:00');
+  const dates=[...new Set(scores.map(s=>s.date))].sort();
+  const t0=tm(dates[0]),t1=tm(dates[dates.length-1]);
+  const x=d=>dates.length===1?L+pw/2:L+12+(tm(d)-t0)/(t1-t0)*(pw-24);
+  const y=v=>T+ph-(v/40)*ph;
+  const ors=scores.filter(s=>s.type==='ors'),srs=scores.filter(s=>s.type==='srs');
+  let g='';
+  g+=`<rect x="${L}" y="${y(40)}" width="${pw}" height="${y(ORS_CUT)-y(40)}" fill="var(--good)"/>`;
+  g+=`<rect x="${L}" y="${y(ORS_CUT)}" width="${pw}" height="${y(0)-y(ORS_CUT)}" fill="var(--bad)"/>`;
+  [0,5,10,15,20,25,30,35,40].forEach(v=>{
+    g+=`<text x="${L-6}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="var(--muted)">${v}</text>`;
+  });
+  g+=`<line x1="${L}" x2="${L+pw}" y1="${y(ORS_CUT)}" y2="${y(ORS_CUT)}" stroke="var(--ink)" stroke-width="2" stroke-dasharray="7 5"/>`;
+  const line=(arr,color,w)=>arr.length>1?`<polyline points="${arr.map(s=>`${x(s.date)},${y(sum(s.v))}`).join(' ')}" fill="none" stroke="${color}" stroke-width="${w}"/>`:'';
+  g+=line(srs,'var(--srs)',2)+line(ors,'var(--ors)',2.5);
+  srs.forEach(s=>{g+=`<rect x="${x(s.date)-5}" y="${y(sum(s.v))-5}" width="10" height="10" fill="var(--surface)" stroke="var(--srs)" stroke-width="2"/>`});
+  ors.forEach(s=>{g+=`<circle cx="${x(s.date)}" cy="${y(sum(s.v))}" r="5.5" fill="var(--surface)" stroke="var(--ors)" stroke-width="2.5"/>`});
+  dates.forEach(d=>{
+    g+=`<text transform="translate(${x(d)},${T+ph+10}) rotate(-90)" text-anchor="end" dy="4" font-size="11" fill="var(--muted)">${shortDate(d)}</text>`;
+  });
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="График ORS и SRS по датам">${g}</svg>`;
 }
 
 function sliderHTML(q,type){
-return `<div class="q"> <div class="name">${esc(q.name)}</div> ${q.hint?`<div class="hint">${esc(q.hint)}</div>`:''} <div class="vas" data-key="${q.k}" tabindex="0" role="slider" aria-label="${esc(q.name)}" aria-valuemin="0" aria-valuemax="10"> <div class="rail"></div><div class="thumb"></div> </div> ${q.l?`<div class="ends"><span>${esc(q.l)}</span><span>${esc(q.r)}</span></div>`:’’}
-
+  return `<div class="q">
+    <div class="name">${esc(q.name)}</div>
+    ${q.hint?`<div class="hint">${esc(q.hint)}</div>`:''}
+    <div class="vas" data-key="${q.k}" tabindex="0" role="slider" aria-label="${esc(q.name)}" aria-valuemin="0" aria-valuemax="10">
+      <div class="rail"></div><div class="thumb"></div>
+    </div>
+    ${q.l?`<div class="ends"><span>${esc(q.l)}</span><span>${esc(q.r)}</span></div>`:''}
   </div>`;
 }
 
 function fillHTML(){
-const type=view.type||draft.type;
-return `<div class="fill">
-<h1>${TITLE[type]}</h1>
-<p class="intro">${INTRO[type]}</p>
-${QS[type].map(q=>sliderHTML(q,type)).join(’’)}
-<button class="btn primary" id="finish" disabled>Сохранить</button>
-<p class="hint2" id="left"></p>
-${clientMode?’’:’<div style="margin-top:18px"><button class="link muted" id="cancelFill">Отменить</button></div>’}
-
+  const type=view.type||draft.type;
+  return `<div class="fill">
+    <h1>${TITLE[type]}</h1>
+    <p class="intro">${INTRO[type]}</p>
+    ${QS[type].map(q=>sliderHTML(q,type)).join('')}
+    <button class="btn primary" id="finish" disabled>Сохранить</button>
+    <p class="hint2" id="left"></p>
+    ${clientMode?'':'<div style="margin-top:18px"><button class="link muted" id="cancelFill">Отменить</button></div>'}
   </div>`;
 }
 
 function thanksHTML(){
-return `<div class="thanks">
-<h1>Спасибо!</h1>
-<p class="muted">Ответы сохранены. Можно вернуть телефон психологу.</p>
-<div style="margin-top:36px"><button class="btn" id="toClient">Продолжить</button></div>
-
+  return `<div class="thanks">
+    <h1>Спасибо!</h1>
+    <p class="muted">Ответы сохранены. Можно вернуть телефон психологу.</p>
+    <div style="margin-top:36px"><button class="btn" id="toClient">Продолжить</button></div>
   </div>`;
 }
 
 function codeHTML(){
-const code=view.code;
-return `<div class="thanks">
-<h1>Спасибо!</h1>
-<p>Ответы готовы. Отправьте этот код вашему психологу в сообщении.</p>
-<div class="code" id="codeText">${esc(code)}</div>
-<div class="row" style="justify-content:center;margin-top:16px">
-<button class="btn primary" id="copyCode">Скопировать</button>
-${navigator.share?’<button class="btn" id="shareCode">Отправить…</button>’:’’}
-</div>
-
+  const code=view.code;
+  return `<div class="thanks">
+    <h1>Спасибо!</h1>
+    <p>Ответы готовы. Отправьте этот код вашему психологу в сообщении.</p>
+    <div class="code" id="codeText">${esc(code)}</div>
+    <div class="row" style="justify-content:center;margin-top:16px">
+      <button class="btn primary" id="copyCode">Скопировать</button>
+      ${navigator.share?'<button class="btn" id="shareCode">Отправить…</button>':''}
+    </div>
   </div>`;
 }
 
-/* ––––– Бегунки ––––– */
+/* ---------- Бегунки ---------- */
 function bindSliders(){
-document.querySelectorAll(’.vas’).forEach(el=>{
-const thumb=el.querySelector(’.thumb’);
-const setVal=v=>{
-v=Math.max(0,Math.min(10,v));v=Math.round(v*100)/100;
-draft.v[el.dataset.key]=v;
-thumb.style.left=(v*10)+’%’;
-el.classList.add(‘set’);
-el.setAttribute(‘aria-valuenow’,v);
-updateFinish();
-};
-const fromEvent=e=>{const r=el.getBoundingClientRect();setVal(((e.clientX-r.left)/r.width)*10)};
-let down=false;
-el.addEventListener(‘pointerdown’,e=>{down=true;el.setPointerCapture(e.pointerId);fromEvent(e)});
-el.addEventListener(‘pointermove’,e=>{if(down)fromEvent(e)});
-el.addEventListener(‘pointerup’,()=>{down=false});
-el.addEventListener(‘pointercancel’,()=>{down=false});
-el.addEventListener(‘keydown’,e=>{
-const cur=draft.v[el.dataset.key];
-if(e.key===‘ArrowRight’||e.key===‘ArrowUp’){e.preventDefault();setVal((cur??5)+0.5)}
-if(e.key===‘ArrowLeft’||e.key===‘ArrowDown’){e.preventDefault();setVal((cur??5)-0.5)}
-});
-});
+  document.querySelectorAll('.vas').forEach(el=>{
+    const thumb=el.querySelector('.thumb');
+    const setVal=v=>{
+      v=Math.max(0,Math.min(10,v));v=Math.round(v*100)/100;
+      draft.v[el.dataset.key]=v;
+      thumb.style.left=(v*10)+'%';
+      el.classList.add('set');
+      el.setAttribute('aria-valuenow',v);
+      updateFinish();
+    };
+    const fromEvent=e=>{const r=el.getBoundingClientRect();setVal(((e.clientX-r.left)/r.width)*10)};
+    let down=false;
+    el.addEventListener('pointerdown',e=>{down=true;el.setPointerCapture(e.pointerId);fromEvent(e)});
+    el.addEventListener('pointermove',e=>{if(down)fromEvent(e)});
+    el.addEventListener('pointerup',()=>{down=false});
+    el.addEventListener('pointercancel',()=>{down=false});
+    el.addEventListener('keydown',e=>{
+      const cur=draft.v[el.dataset.key];
+      if(e.key==='ArrowRight'||e.key==='ArrowUp'){e.preventDefault();setVal((cur??5)+0.5)}
+      if(e.key==='ArrowLeft'||e.key==='ArrowDown'){e.preventDefault();setVal((cur??5)-0.5)}
+    });
+  });
 }
 function updateFinish(){
-const missing=Object.values(draft.v).filter(v=>v===null).length;
-const b=$(’#finish’);if(!b)return;
-b.disabled=missing>0;
-$(’#left’).textContent=missing>0?`Осталось отметить: ${missing}`:’’;
+  const missing=Object.values(draft.v).filter(v=>v===null).length;
+  const b=$('#finish');if(!b)return;
+  b.disabled=missing>0;
+  $('#left').textContent=missing>0?`Осталось отметить: ${missing}`:'';
 }
 
-/* ––––– События ––––– */
+/* ---------- События ---------- */
 function bindCommon(){
-const on=(sel,fn)=>{const el=$(sel);if(el)el.addEventListener(‘click’,fn)};
+  const on=(sel,fn)=>{const el=$(sel);if(el)el.addEventListener('click',fn)};
 
-on(’#addBtn’,addClient);
-const nn=$(’#newName’);if(nn)nn.addEventListener(‘keydown’,e=>{if(e.key===‘Enter’)addClient()});
-document.querySelectorAll(’[data-open]’).forEach(b=>b.addEventListener(‘click’,()=>{view={name:‘client’,id:b.dataset.open};render()}));
-on(’#back’,()=>{view={name:‘clients’};render()});
-on(’#toClient’,()=>{draft=null;view={name:‘client’,id:view.id};render()});
+  on('#addBtn',addClient);
+  const nn=$('#newName');if(nn)nn.addEventListener('keydown',e=>{if(e.key==='Enter')addClient()});
+  document.querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click',()=>{view={name:'client',id:b.dataset.open};render()}));
+  on('#back',()=>{view={name:'clients'};render()});
+  on('#toClient',()=>{draft=null;view={name:'client',id:view.id};render()});
 
-/* заполнение на этом телефоне */
-document.querySelectorAll(’[data-new]’).forEach(b=>b.addEventListener(‘click’,()=>{
-newDraft(b.dataset.new);view={name:‘fill’,id:view.id,type:b.dataset.new};render();
-}));
-on(’#cancelFill’,()=>{draft=null;view={name:‘client’,id:view.id};render()});
+  /* заполнение на этом телефоне */
+  document.querySelectorAll('[data-new]').forEach(b=>b.addEventListener('click',()=>{
+    newDraft(b.dataset.new);view={name:'fill',id:view.id,type:b.dataset.new};render();
+  }));
+  on('#cancelFill',()=>{draft=null;view={name:'client',id:view.id};render()});
 
-on(’#finish’,async()=>{
-if(clientMode){
-view={name:‘code’,code:encode(view.type,view.cid,draft.date,draft.v)};render();return;
-}
-const c=data.clients.find(x=>x.id===view.id);
-c.scores.push({id:uid(),type:draft.type,date:draft.date,v:{…draft.v}});
-await save();
-draft=null;view={name:‘thanks’,id:view.id};render();
-});
+  on('#finish',async()=>{
+    if(clientMode){
+      view={name:'code',code:encode(view.type,view.cid,draft.date,draft.v)};render();return;
+    }
+    const c=data.clients.find(x=>x.id===view.id);
+    c.scores.push({id:uid(),type:draft.type,date:draft.date,v:{...draft.v}});
+    await save();
+    draft=null;view={name:'thanks',id:view.id};render();
+  });
 
-/* код клиента */
-on(’#copyCode’,function(){copyText(view.code,this)});
-on(’#shareCode’,()=>navigator.share({text:view.code}).catch(()=>{}));
+  /* код клиента */
+  on('#copyCode',function(){copyText(view.code,this)});
+  on('#shareCode',()=>navigator.share({text:view.code}).catch(()=>{}));
 
-/* ссылка клиенту */
-document.querySelectorAll(’[data-link]’).forEach(b=>b.addEventListener(‘click’,()=>{
-const type=b.dataset.link;
-const base=location.href.split(’#’)[0];
-const url=`${base}#fill=${type}&c=${view.id}`;
-$(’#linkBox’).innerHTML=`<div class="box"> <div class="muted" style="margin-bottom:8px">Ссылка на ${TITLE[type]} — скопируйте и отправьте клиенту</div> <div class="code">${esc(url)}</div> <div class="row" style="margin-top:10px"><button class="btn small" id="copyLink">Скопировать</button></div> <p class="muted" style="margin:10px 0 0">Клиент заполнит шкалу и пришлёт вам короткий код. Вставьте его ниже, в «Ответ клиента по ссылке».</p> </div>`;
-$(’#copyLink’).addEventListener(‘click’,function(){copyText(url,this)});
-}));
+  /* ссылка клиенту */
+  document.querySelectorAll('[data-link]').forEach(b=>b.addEventListener('click',()=>{
+    const type=b.dataset.link;
+    const base=location.href.split('#')[0];
+    const url=`${base}#fill=${type}&c=${view.id}`;
+    $('#linkBox').innerHTML=`<div class="box">
+      <div class="muted" style="margin-bottom:8px">Ссылка на ${TITLE[type]} — скопируйте и отправьте клиенту</div>
+      <div class="code">${esc(url)}</div>
+      <div class="row" style="margin-top:10px"><button class="btn small" id="copyLink">Скопировать</button></div>
+      <p class="muted" style="margin:10px 0 0">Клиент заполнит шкалу и пришлёт вам короткий код. Вставьте его ниже, в «Ответ клиента по ссылке».</p>
+    </div>`;
+    $('#copyLink').addEventListener('click',function(){copyText(url,this)});
+  }));
 
-on(’#acceptCode’,async()=>{
-const msg=$(’#codeMsg’);
-const r=decode($(’#codeIn’).value);
-if(!r){msg.textContent=‘Код не распознан. Проверьте, что вставлен весь код.’;return}
-if(r.cid!==view.id){msg.textContent=‘Этот код относится к другому клиенту.’;return}
-const c=data.clients.find(x=>x.id===view.id);
-const dup=c.scores.some(s=>s.type===r.type&&s.date===r.date&&KEYS[r.type].every(k=>Math.abs(s.v[k]-r.v[k])<0.005));
-if(dup){msg.textContent=‘Этот ответ уже добавлен.’;return}
-c.scores.push({id:uid(),type:r.type,date:r.date,v:r.v});
-await save();render();
-});
+  on('#acceptCode',async()=>{
+    const msg=$('#codeMsg');
+    const r=decode($('#codeIn').value);
+    if(!r){msg.textContent='Код не распознан. Проверьте, что вставлен весь код.';return}
+    if(r.cid!==view.id){msg.textContent='Этот код относится к другому клиенту.';return}
+    const c=data.clients.find(x=>x.id===view.id);
+    const dup=c.scores.some(s=>s.type===r.type&&s.date===r.date&&KEYS[r.type].every(k=>Math.abs(s.v[k]-r.v[k])<0.005));
+    if(dup){msg.textContent='Этот ответ уже добавлен.';return}
+    c.scores.push({id:uid(),type:r.type,date:r.date,v:r.v});
+    await save();render();
+  });
 
-document.querySelectorAll(’[data-del]’).forEach(b=>b.addEventListener(‘click’,async()=>{
-if(b.dataset.armed!==‘1’){b.dataset.armed=‘1’;b.textContent=‘Точно?’;setTimeout(()=>{if(b.isConnected){b.dataset.armed=‘0’;b.textContent=‘Удалить’}},3500);return}
-const c=data.clients.find(x=>x.id===view.id);
-c.scores=c.scores.filter(s=>s.id!==b.dataset.del);
-await save();render();
-}));
+  document.querySelectorAll('[data-del]').forEach(b=>b.addEventListener('click',async()=>{
+    if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='Точно?';setTimeout(()=>{if(b.isConnected){b.dataset.armed='0';b.textContent='Удалить'}},3500);return}
+    const c=data.clients.find(x=>x.id===view.id);
+    c.scores=c.scores.filter(s=>s.id!==b.dataset.del);
+    await save();render();
+  }));
 
-on(’#delClient’,async function(){
-if(this.dataset.armed!==‘1’){this.dataset.armed=‘1’;this.textContent=‘Точно удалить со всеми замерами?’;setTimeout(()=>{if(this.isConnected){this.dataset.armed=‘0’;this.textContent=‘Удалить клиента’}},3500);return}
-data.clients=data.clients.filter(x=>x.id!==view.id);
-await save();view={name:‘clients’};render();
-});
-on(’#rename’,()=>{
-const c=data.clients.find(x=>x.id===view.id);
-$(’#renameBox’).innerHTML=`<div class="row"><input type="text" id="rnInput" value="${esc(c.name)}" style="flex:1;min-width:0"><button class="btn primary" id="rnSave">Сохранить</button></div>`;
-$(’#rnSave’).addEventListener(‘click’,async()=>{
-const v=$(’#rnInput’).value.trim();if(!v)return;
-c.name=v;await save();render();
-});
-});
+  on('#delClient',async function(){
+    if(this.dataset.armed!=='1'){this.dataset.armed='1';this.textContent='Точно удалить со всеми замерами?';setTimeout(()=>{if(this.isConnected){this.dataset.armed='0';this.textContent='Удалить клиента'}},3500);return}
+    data.clients=data.clients.filter(x=>x.id!==view.id);
+    await save();view={name:'clients'};render();
+  });
+  on('#rename',()=>{
+    const c=data.clients.find(x=>x.id===view.id);
+    $('#renameBox').innerHTML=`<div class="row"><input type="text" id="rnInput" value="${esc(c.name)}" style="flex:1;min-width:0"><button class="btn primary" id="rnSave">Сохранить</button></div>`;
+    $('#rnSave').addEventListener('click',async()=>{
+      const v=$('#rnInput').value.trim();if(!v)return;
+      c.name=v;await save();render();
+    });
+  });
 
-on(’#expJson’,()=>download(‘ors-srs-copia.json’,JSON.stringify(data,null,2),‘application/json’));
-on(’#expCsv’,()=>download(‘ors-srs.csv’,toCSV(),‘text/csv;charset=utf-8’));
-on(’#impBtn’,()=>$(’#impFile’).click());
-const f=$(’#impFile’);if(f)f.addEventListener(‘change’,async e=>{
-const file=e.target.files[0];if(!file)return;
-try{
-const j=JSON.parse(await file.text());
-if(!j.clients||!Array.isArray(j.clients))throw 0;
-data=j;migrate();await save();render();
-$(’#msg’).textContent=‘Копия загружена.’;
-}catch(err){$(’#msg’).textContent=‘Не удалось прочитать файл. Нужен файл, скачанный из этой страницы.’}
-});
+  on('#expJson',()=>download('ors-srs-copia.json',JSON.stringify(data,null,2),'application/json'));
+  on('#expCsv',()=>download('ors-srs.csv',toCSV(),'text/csv;charset=utf-8'));
+  on('#impBtn',()=>$('#impFile').click());
+  const f=$('#impFile');if(f)f.addEventListener('change',async e=>{
+    const file=e.target.files[0];if(!file)return;
+    try{
+      const j=JSON.parse(await file.text());
+      if(!j.clients||!Array.isArray(j.clients))throw 0;
+      data=j;migrate();await save();render();
+      $('#msg').textContent='Копия загружена.';
+    }catch(err){$('#msg').textContent='Не удалось прочитать файл. Нужен файл, скачанный из этой страницы.'}
+  });
 }
 
 async function addClient(){
-const el=$(’#newName’);const v=el.value.trim();if(!v)return;
-data.clients.push({id:uid(),name:v,scores:[]});
-await save();render();
+  const el=$('#newName');const v=el.value.trim();if(!v)return;
+  data.clients.push({id:uid(),name:v,scores:[]});
+  await save();render();
 }
 
 function download(name,text,type){
-const a=document.createElement(‘a’);
-a.href=URL.createObjectURL(new Blob([text],{type}));
-a.download=name;document.body.appendChild(a);a.click();a.remove();
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([text],{type}));
+  a.download=name;document.body.appendChild(a);a.click();a.remove();
 }
 function toCSV(){
-const rows=[[‘client’,‘date’,‘scale’,‘item1’,‘item2’,‘item3’,‘item4’,‘total’]];
-data.clients.forEach(c=>c.scores.slice().sort((a,b)=>a.date.localeCompare(b.date)).forEach(s=>{
-rows.push([c.name,s.date,TITLE[s.type],…KEYS[s.type].map(k=>s.v[k]),sum(s.v).toFixed(2)]);
-}));
-return ‘\ufeff’+rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(’,’)).join(’\n’);
+  const rows=[['client','date','scale','item1','item2','item3','item4','total']];
+  data.clients.forEach(c=>c.scores.slice().sort((a,b)=>a.date.localeCompare(b.date)).forEach(s=>{
+    rows.push([c.name,s.date,TITLE[s.type],...KEYS[s.type].map(k=>s.v[k]),sum(s.v).toFixed(2)]);
+  }));
+  return '\ufeff'+rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',')).join('\n');
 }
 
 if(clientMode)render();
 else load().then(render);
 </script>
-
 </body>
 </html>
