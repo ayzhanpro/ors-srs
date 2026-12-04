@@ -65,7 +65,11 @@ textarea{min-height:76px;resize:vertical}
 .tag{font-size:12px;padding:2px 8px;border-radius:99px;background:var(--bad)}
 .tag.ok{background:var(--good)}
 .tag.type{background:var(--card);border:1px solid var(--line)}
-.sub{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.items{margin-top:12px;display:grid;gap:12px}
+.item .top{display:flex;justify-content:space-between;gap:12px;font-size:15px}
+.item .top b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.bar{height:8px;border-radius:4px;background:var(--rail);margin-top:5px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--blue);border-radius:4px}
 
 /* заполнение клиентом */
 .fill{padding-top:4px}
@@ -283,8 +287,8 @@ function sessHTML(s){
   return `<div class="sess">
     <div class="row between"><span><b>${fmtDate(s.date)}</b> <span class="tag type">${TITLE[s.type]}</span></span>
       <button class="btn small danger" data-del="${s.id}">Удалить</button></div>
-    <div class="tot"><b style="font-size:20px">${f1(t)}</b> ${tag}</div>
-    <div class="sub">${QS[s.type].map(q=>`${esc(q.name.split(' ')[0])} ${f2(s.v[q.k])}`).join(' · ')}</div>
+    <div class="tot"><b style="font-size:20px">${f1(t)}</b><span class="muted">из 40</span> ${tag}</div>
+    <div class="items">${QS[s.type].map(q=>`<div class="item"><div class="top"><span>${esc(q.name)}</span><b>${f1(s.v[q.k])} <span class="muted">/ 10</span></b></div><div class="bar"><i style="width:${s.v[q.k]*10}%"></i></div></div>`).join('')}</div>
   </div>`;
 }
 
