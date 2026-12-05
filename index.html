@@ -37,7 +37,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,.vas:focus-visib
 .link{background:none;border:0;padding:8px 0;color:var(--blue);min-height:44px}
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .row.between{justify-content:space-between}
-input[type=text],textarea{font:inherit;width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);min-height:46px}
+input[type=text],input[type=date],textarea{font:inherit;width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);min-height:46px}
 textarea{min-height:76px;resize:vertical}
 .list{border:1px solid var(--line);border-radius:12px;background:var(--surface);overflow:hidden}
 .list>*+*{border-top:1px solid var(--line)}
@@ -78,7 +78,7 @@ textarea{min-height:76px;resize:vertical}
 .q{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px 16px 18px;margin-bottom:14px;text-align:center}
 .q .name{font-weight:700;font-size:20px;line-height:1.25}
 .q .hint{color:var(--muted);font-size:16px;margin-top:2px}
-.vas{position:relative;height:64px;margin:12px 6px 0;touch-action:pan-y;cursor:pointer;user-select:none;-webkit-user-select:none}
+.vas{position:relative;height:64px;margin:12px 34px 0;touch-action:pan-y;cursor:pointer;user-select:none;-webkit-user-select:none}
 .vas .rail{position:absolute;left:0;right:0;top:25px;height:14px;border-radius:7px;background:var(--rail)}
 .vas .thumb{position:absolute;top:4px;width:20px;height:56px;margin-left:-10px;border-radius:6px;background:var(--blue);box-shadow:0 2px 6px rgba(0,0,0,.25);display:none}
 .vas.set .thumb{display:block}
@@ -87,6 +87,8 @@ textarea{min-height:76px;resize:vertical}
 .hint2{font-size:14px;color:var(--muted);margin-top:10px}
 .thanks{text-align:center;padding:56px 4px}
 .thanks h1{font-size:30px}
+.numrow{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:8px;font-size:14px;color:var(--muted)}
+.numrow input{width:90px;text-align:center;min-height:40px;padding:6px 8px}
 </style>
 </head>
 <body>
@@ -286,7 +288,7 @@ function sessHTML(s){
   const tag=isO?`<span class="tag ${t>=ORS_CUT?'ok':''}">${t>=ORS_CUT?'выше порога':'ниже порога'}</span>`:'';
   return `<div class="sess">
     <div class="row between"><span><b>${fmtDate(s.date)}</b> <span class="tag type">${TITLE[s.type]}</span></span>
-      <button class="btn small danger" data-del="${s.id}">Удалить</button></div>
+      <span class="row" style="gap:8px"><button class="btn small" data-edit="${s.id}">Изменить</button><button class="btn small danger" data-del="${s.id}">Удалить</button></span></div>
     <div class="tot"><b style="font-size:20px">${f1(t)}</b><span class="muted">из 40</span> ${tag}</div>
     <div class="items">${QS[s.type].map(q=>`<div class="item"><div class="top"><span>${esc(q.name)}</span><b>${f1(s.v[q.k])} <span class="muted">/ 10</span></b></div><div class="bar"><i style="width:${s.v[q.k]*10}%"></i></div></div>`).join('')}</div>
   </div>`;
@@ -326,16 +328,20 @@ function sliderHTML(q,type){
       <div class="rail"></div><div class="thumb"></div>
     </div>
     ${q.l?`<div class="ends"><span>${esc(q.l)}</span><span>${esc(q.r)}</span></div>`:''}
+    ${draft&&draft.editing?`<div class="numrow"><label>Значение</label><input type="text" inputmode="decimal" data-num="${q.k}" aria-label="Значение: ${esc(q.name)}"><span>из 10</span></div>`:''}
   </div>`;
 }
 
 function fillHTML(){
   const type=view.type||draft.type;
+  const ed=!!draft.editing;
   return `<div class="fill">
-    <h1>${TITLE[type]}</h1>
-    <p class="intro">${INTRO[type]}</p>
+    <h1>${TITLE[type]}${ed?' — изменить замер':''}</h1>
+    ${ed?`<p class="intro">Передвиньте отметку или впишите точное число от 0 до 10.</p>
+    <div class="numrow" style="margin:-6px 0 20px"><label for="editDate">Дата</label><input type="date" id="editDate" value="${esc(draft.date)}" style="width:170px"></div>`
+    :`<p class="intro">${INTRO[type]}</p>`}
     ${QS[type].map(q=>sliderHTML(q,type)).join('')}
-    <button class="btn primary" id="finish" disabled>Сохранить</button>
+    <button class="btn primary" id="finish" disabled>${ed?'Сохранить изменения':'Сохранить'}</button>
     <p class="hint2" id="left"></p>
     ${clientMode?'':'<div style="margin-top:18px"><button class="link muted" id="cancelFill">Отменить</button></div>'}
   </div>`;
@@ -363,28 +369,60 @@ function codeHTML(){
 }
 
 /* ---------- Бегунки ---------- */
+/* На телефоне отметка ставится только коротким касанием или горизонтальным
+   движением пальца. Прокрутка страницы и остановка прокрутки ничего не меняют. */
+let lastScroll=0;
+window.addEventListener('scroll',()=>{lastScroll=Date.now()},{passive:true});
+
 function bindSliders(){
   document.querySelectorAll('.vas').forEach(el=>{
+    const key=el.dataset.key;
     const thumb=el.querySelector('.thumb');
-    const setVal=v=>{
+    const num=el.parentElement.querySelector('[data-num]');
+    const setVal=(v,fromNum)=>{
       v=Math.max(0,Math.min(10,v));v=Math.round(v*100)/100;
-      draft.v[el.dataset.key]=v;
+      draft.v[key]=v;
       thumb.style.left=(v*10)+'%';
       el.classList.add('set');
       el.setAttribute('aria-valuenow',v);
+      if(num&&!fromNum)num.value=String(v);
       updateFinish();
     };
     const fromEvent=e=>{const r=el.getBoundingClientRect();setVal(((e.clientX-r.left)/r.width)*10)};
-    let down=false;
-    el.addEventListener('pointerdown',e=>{down=true;el.setPointerCapture(e.pointerId);fromEvent(e)});
-    el.addEventListener('pointermove',e=>{if(down)fromEvent(e)});
-    el.addEventListener('pointerup',()=>{down=false});
-    el.addEventListener('pointercancel',()=>{down=false});
+    let st=null;
+    el.addEventListener('pointerdown',e=>{
+      if(Date.now()-lastScroll<250){st=null;return}   // палец остановил прокрутку
+      st={id:e.pointerId,x:e.clientX,y:e.clientY,drag:false};
+      if(e.pointerType==='mouse'){el.setPointerCapture(e.pointerId);st.drag=true;fromEvent(e)}
+    });
+    el.addEventListener('pointermove',e=>{
+      if(!st||e.pointerId!==st.id)return;
+      if(!st.drag){
+        const dx=e.clientX-st.x,dy=e.clientY-st.y;
+        if(Math.abs(dx)>10&&Math.abs(dx)>Math.abs(dy)*1.5){st.drag=true;el.setPointerCapture(e.pointerId)}
+        else return;
+      }
+      fromEvent(e);
+    });
+    el.addEventListener('pointerup',e=>{
+      if(st&&e.pointerId===st.id){
+        if(!st.drag&&Math.hypot(e.clientX-st.x,e.clientY-st.y)<10)fromEvent(e);   // короткое касание
+        st=null;
+      }
+    });
+    el.addEventListener('pointercancel',()=>{st=null});   // началась прокрутка — ничего не меняем
     el.addEventListener('keydown',e=>{
-      const cur=draft.v[el.dataset.key];
+      const cur=draft.v[key];
       if(e.key==='ArrowRight'||e.key==='ArrowUp'){e.preventDefault();setVal((cur??5)+0.5)}
       if(e.key==='ArrowLeft'||e.key==='ArrowDown'){e.preventDefault();setVal((cur??5)-0.5)}
     });
+    if(num){
+      num.addEventListener('input',()=>{
+        const v=parseFloat(num.value.replace(',','.'));
+        if(!isNaN(v)&&v>=0&&v<=10)setVal(v,true);
+      });
+    }
+    if(draft.v[key]!==null)setVal(draft.v[key]);   // режим редактирования: показать сохранённое
   });
 }
 function updateFinish(){
@@ -410,7 +448,22 @@ function bindCommon(){
   }));
   on('#cancelFill',()=>{draft=null;view={name:'client',id:view.id};render()});
 
+  document.querySelectorAll('[data-edit]').forEach(b=>b.addEventListener('click',()=>{
+    const c=data.clients.find(x=>x.id===view.id);
+    const sc=c.scores.find(x=>x.id===b.dataset.edit);
+    draft={type:sc.type,date:sc.date,v:{...sc.v},editing:sc.id};
+    view={name:'fill',id:view.id,type:sc.type};render();
+  }));
+  const ed=$('#editDate');if(ed)ed.addEventListener('change',()=>{if(ed.value)draft.date=ed.value});
+
   on('#finish',async()=>{
+    if(draft.editing){
+      const c=data.clients.find(x=>x.id===view.id);
+      const sc=c.scores.find(x=>x.id===draft.editing);
+      if(sc){sc.v={...draft.v};sc.date=draft.date}
+      await save();
+      draft=null;view={name:'client',id:view.id};render();return;
+    }
     if(clientMode){
       view={name:'code',code:encode(view.type,view.cid,draft.date,draft.v)};render();return;
     }
